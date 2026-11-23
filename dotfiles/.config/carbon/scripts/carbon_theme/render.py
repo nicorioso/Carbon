@@ -4,6 +4,7 @@ from decimal import Decimal
 from string import Template
 
 from .schema import ThemeError
+from .session import fallback_png, lock_values
 
 
 def _quote(value):
@@ -64,6 +65,12 @@ TARGETS = {
     "power-list": _POWER_ARTIFACTS,
     "mako-compact": _MAKO_ARTIFACTS,
     "mako-segmented": _MAKO_ARTIFACTS,
+    "session-focus": {"hyprlock.conf": "hyprlock.conf.tmpl", "preview.html": "hyprlock-preview.html.tmpl"},
+    "session-identity": {"hyprlock.conf": "hyprlock.conf.tmpl", "preview.html": "hyprlock-preview.html.tmpl"},
+    "session-wallpaper": {
+        "hyprpaper.conf": "hyprpaper.conf.tmpl",
+        "hyprpaper-multimonitor.example.conf": "hyprpaper-multimonitor.conf.tmpl",
+    },
 }
 
 
@@ -167,13 +174,28 @@ def render_theme(theme, template_dir, *, target="preview"):
         values.update(_power_values(theme, values, _POWER_LAYOUTS[target]))
     if target in _MAKO_LAYOUTS:
         values.update(_mako_values(theme, values, _MAKO_LAYOUTS[target]))
-    outputs = {}
-    for filename, template_name in templates.items():
-        try:
-            source = (template_dir / template_name).read_text(encoding="utf-8")
-            outputs[filename] = Template(source).substitute(values).encode("utf-8")
-        except KeyError as error:
-            raise ThemeError(f"{template_name}: variable desconocida {error.args[0]}") from error
-        except ValueError as error:
-            raise ThemeError(f"{template_name}: plantilla UTF-8 o marcador inválido") from error
+    if target in ("session-focus", "session-identity"):
+        values.update(lock_values(theme, target))
+        for key in ("background", "text", "textSecondary", "textDisabled", "selection",
+                    "surface", "surfaceRaised", "border"):
+            values[f"rgb{key[0].upper()}{key[1:]}"] = values[key][1:]
+        values["lockHtmlFont"] = _html_css_string(values["fontFamily"])
+        if target == "session-identity":
+            values["lockIdentity"] = _render_template(template_dir, "hyprlock-identity.conf.tmpl", values)
+        else:
+            values["lockIdentity"] = ""
+    outputs = {filename: _render_template(template_dir, template, values).encode("utf-8")
+               for filename, template in templates.items()}
+    if target == "session-wallpaper":
+        outputs["carbon-fallback.png"] = fallback_png(values["background"])
     return outputs
+
+
+def _render_template(template_dir, template_name, values):
+    try:
+        source = (template_dir / template_name).read_text(encoding="utf-8")
+        return Template(source).substitute(values)
+    except KeyError as error:
+        raise ThemeError(f"{template_name}: variable desconocida {error.args[0]}") from error
+    except ValueError as error:
+        raise ThemeError(f"{template_name}: plantilla UTF-8 o marcador inválido") from error

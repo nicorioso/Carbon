@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Carbon $lockTitle · Hyprlock</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: $background;
+  --surface: $surface;
+  --raised: $surfaceRaised;
+  --line: $border;
+  --selection: $selection;
+  --ink: $text;
+  --muted: $textSecondary;
+  --outline: $textDisabled;
+  font-family: $lockHtmlFont, sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 1568px; margin: auto; padding: 24px 28px 32px; }
+header { display: flex; align-items: baseline; gap: 8px 28px; flex-wrap: wrap; margin-bottom: 22px; }
+h1 { font-size: 25px; font-weight: 650; margin: 0; }
+header p, footer { margin: 0; color: var(--muted); font-size: 13px; }
+.controls { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 24px; margin-bottom: 12px; }
+label { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
+select {
+  appearance: auto;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--ink);
+  background: var(--raised);
+  font: inherit;
+}
+select:focus-visible, a:focus-visible { outline: 2px solid var(--selection); outline-offset: 2px; }
+.viewport { position: relative; background: var(--bg); overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.screen {
+  position: absolute;
+  width: 1920px;
+  height: 1080px;
+  background: var(--bg);
+  transform-origin: top left;
+  color: var(--ink);
+}
+.clock, .calendar, .access { position: absolute; text-align: center; transform: translate(-50%, -50%); }
+.clock {
+  left: 50%;
+  top: calc(50% - 111px);
+  font-size: 100px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.065em;
+  line-height: 1;
+  white-space: nowrap;
+}
+.calendar {
+  top: calc(50% - 23px);
+  left: 50%;
+  width: min(80%, 680px);
+  color: var(--muted);
+  font-size: 18px;
+  line-height: 1.35;
+}
+.access { left: 50%; top: calc(50% + 91px); width: 312px; }
+.field {
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 2px solid var(--outline);
+  font-size: 16px;
+  line-height: 1.1;
+  color: var(--muted);
+}
+.field:empty::before { content: "Contraseña"; }
+.screen[data-state="focus"] .field,
+.screen[data-state="typing"] .field { border-color: var(--selection); }
+.screen[data-state="typing"] .field { color: var(--ink); letter-spacing: .30em; }
+.screen[data-state="error"] .field { border-color: var(--ink); color: var(--ink); }
+.screen[data-state="checking"] .field { border-color: var(--selection); color: var(--selection); }
+.identity-card { display: none; }
+.Identity .clock {
+  left: calc(50% - 232px);
+  top: calc(50% - 38px);
+  font-size: 64px;
+}
+.Identity .calendar { left: calc(50% - 232px); top: calc(50% + 24px); width: 320px; }
+.Identity .identity-card {
+  display: block;
+  position: absolute;
+  left: calc(50% + 224px);
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 372px;
+  height: 300px;
+  border: 2px solid var(--line);
+  background: var(--raised);
+}
+.Identity .avatar {
+  position: absolute;
+  top: 35px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 72px;
+  height: 72px;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid var(--line);
+  font-size: 25px;
+  color: var(--selection);
+}
+.Identity .account {
+  position: absolute;
+  top: 122px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 18px;
+}
+.Identity .access { left: calc(50% + 224px); top: calc(50% + 63px); }
+footer { margin-top: 12px; }
+@media (max-width: 540px) { main { padding: 16px; } }
+</style>
+</head>
+<body>
+<main>
+  <header><h1>Carbon $lockTitle</h1><p>Prototipo de Hyprlock · estados simulados</p></header>
+  <div class="controls">
+    <label>Estado
+      <select id="state">
+        <option value="locked">Pantalla bloqueada</option>
+        <option value="focus">Campo enfocado</option>
+        <option value="typing">Contraseña en escritura</option>
+        <option value="error">Contraseña incorrecta</option>
+        <option value="checking">Autenticación en progreso</option>
+      </select>
+    </label>
+    <label>Fecha y hora
+      <select id="format"><option value="normal">Formato breve</option><option value="long">Formato largo</option></select>
+    </label>
+    <label>Lienzo
+      <select id="size"><option value="wide">1920 × 1080</option><option value="small">1024 × 600</option></select>
+    </label>
+  </div>
+  <div class="viewport" id="viewport">
+    <div class="screen $lockTitle" id="screen" data-state="locked">
+      <div class="clock" id="clock">21:48</div>
+      <div class="calendar" id="calendar">23/11/2026</div>
+      <div class="identity-card">
+        <div class="avatar" aria-hidden="true">C</div>
+        <div class="account">Perfil de muestra</div>
+      </div>
+      <div class="access">
+        <div class="field" id="field" aria-live="polite" aria-label="Estado del campo de contraseña simulado"></div>
+      </div>
+    </div>
+  </div>
+  <footer>Hora, fecha y cuenta ficticias. El campo cambia de aspecto mediante el selector de estado.</footer>
+</main>
+<script>
+const get = id => document.getElementById(id);
+const viewport = get('viewport');
+const screen = get('screen');
+const states = {locked: '', focus: '', typing: '••••••', error: 'Acceso rechazado', checking: 'Verificando…'};
+function scaleScreen() {
+  const small = get('size').value === 'small';
+  const width = small ? 1024 : 1920;
+  const height = small ? 600 : 1080;
+  const scale = viewport.clientWidth / width;
+  screen.style.width = width + 'px';
+  screen.style.height = height + 'px';
+  screen.style.transform = 'scale(' + scale + ')';
+  viewport.style.height = height * scale + 'px';
+}
+function update() {
+  const state = get('state').value;
+  const long = get('format').value === 'long';
+  screen.dataset.state = state;
+  get('field').textContent = states[state];
+  get('clock').textContent = long ? '21:48:36' : '21:48';
+  get('calendar').textContent = long ? 'Lunes, 23 de noviembre de 2026' : '23/11/2026';
+  scaleScreen();
+}
+for (const id of ['state', 'format', 'size']) get(id).addEventListener('change', update);
+window.addEventListener('resize', scaleScreen);
+update();
+</script>
+</body>
+</html>

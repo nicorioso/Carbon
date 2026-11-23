@@ -1,0 +1,50 @@
+
+shape {
+    monitor =
+    size = 372, 300
+    color = rgb($rgbSurfaceRaised)
+    border_color = rgb($rgbBorder)
+    border_size = $lockBorderStrong
+    rounding = $lockRadius
+    position = 224, 0
+    halign = center
+    valign = center
+    zindex = 0
+}
+
+shape {
+    monitor =
+    size = 72, 72
+    color = rgb($rgbSurface)
+    border_color = rgb($rgbBorder)
+    border_size = $lockBorderStrong
+    rounding = $lockRadius
+    position = 224, 77
+    halign = center
+    valign = center
+    zindex = 1
+}
+
+label {
+    monitor =
+    text = C
+    font_family = $lockFont
+    font_size = 25
+    color = rgb($rgbSelection)
+    position = 224, 77
+    halign = center
+    valign = center
+    zindex = 2
+}
+
+label {
+    monitor =
+    text = $$USER
+    font_family = $lockFont
+    font_size = 18
+    color = rgb($rgbText)
+    position = 224, 14
+    halign = center
+    valign = center
+    zindex = 2
+}

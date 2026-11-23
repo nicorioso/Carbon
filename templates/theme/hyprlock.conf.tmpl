@@ -1,0 +1,54 @@
+# Carbon $lockTitle · candidato de revisión
+general {
+    hide_cursor = true
+}
+
+background {
+    monitor =
+    path =
+    color = rgb($rgbBackground)
+    blur_passes = 0
+}
+
+label {
+    monitor =
+    text = $$TIME
+    font_family = $lockFont
+    font_size = $lockClockSize
+    color = rgb($rgbText)
+    position = $lockClockPosition
+    halign = center
+    valign = center
+}
+
+label {
+    monitor =
+    text = cmd[update:60000] date +%d/%m/%Y
+    font_family = $lockFont
+    font_size = 18
+    color = rgb($rgbTextSecondary)
+    position = $lockDatePosition
+    halign = center
+    valign = center
+}
+$lockIdentity
+input-field {
+    monitor =
+    size = 312, 52
+    position = $lockInputPosition
+    halign = center
+    valign = center
+    rounding = $lockRadius
+    outline_thickness = $lockBorderStrong
+    outer_color = rgb($rgbTextDisabled)
+    inner_color = rgb($rgbSurface)
+    font_color = rgb($rgbText)
+    check_color = rgb($rgbSelection)
+    fail_color = rgb($rgbText)
+    font_family = $lockFont
+    fade_on_empty = false
+    placeholder_text = Contraseña
+    check_text = Verificando…
+    fail_text = Acceso rechazado. $$PAMFAIL
+    zindex = 2
+}
