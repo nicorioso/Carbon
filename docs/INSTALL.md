@@ -32,7 +32,7 @@ Cada ruta siguiente tiene origen `~/RUTA`, copia en `dotfiles/RUTA` y el mismo d
 .local/share/color-schemes/Carbon.colors
 ```
 
-Las referencias absolutas a imágenes personales se conservan literalmente en Hyprlock y Hyprpaper, con dos referencias en el primero y una en el segundo. Resolver su disponibilidad antes de desplegar en otra cuenta. Revisar también `eDP-1`, `wlp3s0` y `amdgpu_bl1`. La disponibilidad de `ai-usage` es un requisito local para su atajo y módulo originales. Los archivos del repositorio conservan esas invocaciones. Gestionar aparte la configuración de Dolphin y los enlaces de habilitación de usuario conservados en el respaldo.
+Las copias históricas de Hyprlock e Hyprpaper en `dotfiles/` conservan referencias absolutas a imágenes personales. Para Carbon Focus, generar el archivo según el procedimiento de esta guía. Resolver la disponibilidad del fondo antes de desplegar el perfil histórico de Hyprpaper. Revisar también `eDP-1`, `wlp3s0` y `amdgpu_bl1`. La disponibilidad de `ai-usage` es un requisito local para su atajo y módulo originales. Los archivos del repositorio conservan esas invocaciones. Gestionar aparte la configuración de Dolphin y los enlaces de habilitación de usuario conservados en el respaldo.
 
 ## Procedimiento por componente
 
@@ -45,6 +45,27 @@ Las referencias absolutas a imágenes personales se conservan literalmente en Hy
 Para el script de capturas, consultar el [procedimiento específico de instalación, prueba gráfica y rollback](SCREENSHOTS.md).
 
 Para los scripts e interacciones de CARBON-003-C, consultar [el orden de instalación, respaldos individuales, rollback y pruebas manuales](SCRIPTS.md).
+
+## Hyprlock Carbon Focus
+
+Desde la raíz del repositorio, generar el diseño aprobado en staging.
+
+```bash
+stage=$(mktemp -d /tmp/carbon-focus.XXXXXXXX)
+python -B dotfiles/.config/carbon/scripts/generate-theme.py \
+  --input dotfiles/.config/carbon/theme.json --target session-focus \
+  --output "$stage/focus"
+sha256sum "$stage/focus/hyprlock.conf"
+python -B -m unittest discover -s tests/session-design
+```
+
+Con los tokens aprobados, el SHA-256 esperado es `a88d3da177c212f09c13188ab2587848dbd24b02d725f1f1f6faeadea583d310`. El archivo de staging se genera con modo `0600`. Focus usa Noto Sans y un fondo plano que prescinde de recursos de imagen. El HTML de vista previa permanece en staging.
+
+Para desplegar, verificar la ruta efectiva de Hyprlock, normalmente `~/.config/hypr/hyprlock.conf`, y guardar el original, atributos y hashes en un directorio privado. Si el destino está ausente, registrar esa ausencia como estado de rollback. Confirmar acceso autenticado a una TTY y retorno a la sesión gráfica. Controlar los disparadores automáticos durante la ventana autorizada y verificar que la sesión esté desbloqueada. Publicar únicamente `hyprlock.conf` por renombre de un temporal adyacente, conservando los atributos del archivo existente, o con modo privado si el destino es nuevo. Confirmar contenido y atributos tras el reemplazo.
+
+Si falla la validación, desde la TTY autenticada comprobar que el destino aún coincide con el candidato instalado. Restaurar el original por renombre atómico y comprobar su hash y atributos. Para un destino inicialmente ausente, retirar solo el candidato verificado y confirmar la ausencia. Restaurar el estado previo de Hypridle después de verificar la configuración recuperada. Si la validación manual concluye correctamente, conservar Focus y restaurar igualmente el estado previo de Hypridle. La restauración del archivo se aplica al siguiente inicio de Hyprlock.
+
+El despliegue aprobado usó un auxiliar conservado en el respaldo privado. El procedimiento detallado cubre el control temporal de Hypridle y la recuperación. [Diseño, despliegue y recuperación](SESSION-DESIGN.md#carbon-007-a3--preparación-del-primer-despliegue)
 
 ## Waybar Carbon Segmented
 

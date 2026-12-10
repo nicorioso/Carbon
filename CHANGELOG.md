@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## CARBON-007-A · Hyprlock Carbon Focus aprobado
+
+- Carbon Focus es el diseño aprobado para Hyprlock. Usa fondo plano, reloj centrado, fecha secundaria y un campo cuadrado con estados de verificación y error.
+- El usuario confirmó la apariencia, el bloqueo manual, el desbloqueo y la restauración de los servicios. Se verificó el hash activo, el respaldo y una sola instancia activa de Hypridle. Pasaron 102 pruebas automatizadas.
+- Carbon Theme Engine genera Focus en staging. Identity y las propuestas de Hyprpaper se conservan como material experimental. El rediseño de SDDM queda pendiente. [Diseño y cierre](docs/SESSION-DESIGN.md#carbon-007-a5--cierre-técnico-de-carbon-focus)
+
 ## CARBON-006-A · Preferencia GTK Dark aprobada
 
 - Se adoptó `org.gnome.desktop.interface color-scheme=prefer-dark` como preferencia de usuario. Corrige el bajo contraste entre el título claro del CSS existente y el gradiente claro de Adwaita en GTK 4. La validación Wayland llevó el contraste de la muestra de **1,35:1 a 13,52:1**. Se conservaron las hojas CSS, fuentes, iconos y configuraciones vigentes.
