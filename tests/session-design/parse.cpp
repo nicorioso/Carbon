@@ -20,7 +20,9 @@ void fields(CConfig& cfg, const char* category, std::initializer_list<const char
 int main(int argc, char** argv) {
     if (argc != 3)
         return 2;
-    const bool paper = std::string_view(argv[1]) == "paper";
+    const std::string_view component(argv[1]);
+    const bool plane = component == "paper-plane";
+    const bool paper = plane || component == "paper";
     CConfig config(argv[2], {.throwAllErrors = true});
     if (paper) {
         config.addConfigValue("ipc", INT{1});
@@ -53,17 +55,25 @@ int main(int argc, char** argv) {
         return 0;
     }
 
+    if (plane && (std::any_cast<INT>(config.getConfigValue("ipc")) != 1
+                  || std::any_cast<INT>(config.getConfigValue("splash")) != 0))
+        return 1;
+
     for (const auto& key : config.listKeysForSpecialCategory("wallpaper")) {
         std::filesystem::path asset(std::any_cast<STRING>(
             config.getSpecialConfigValue("wallpaper", "path", key.c_str())));
         const std::string mode = std::any_cast<STRING>(
             config.getSpecialConfigValue("wallpaper", "fit_mode", key.c_str()));
         const std::filesystem::path staged = std::filesystem::path(argv[2]).parent_path() / asset;
-        if (asset != asset.filename() || !std::filesystem::is_regular_file(staged)
+        const bool validPath = plane ? asset.is_absolute() : asset == asset.filename();
+        if (!validPath || !std::filesystem::is_regular_file(staged)
             || (mode != "cover" && mode != "contain")) {
             std::cerr << "Fondo de staging ausente o inválido";
             return 1;
         }
-        std::cout << key << ' ' << mode << '\n';
+        std::cout << key << ' ' << mode;
+        if (plane)
+            std::cout << ' ' << asset.string();
+        std::cout << '\n';
     }
 }

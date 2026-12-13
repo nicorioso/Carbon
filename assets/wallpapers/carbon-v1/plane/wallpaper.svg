@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <title>Carbon Plane</title>
+  <defs>
+    <linearGradient id="plane-depth" x2=".8" y2="1">
+      <stop stop-color="#141414"/>
+      <stop offset="1" stop-color="#1b1b1b"/>
+    </linearGradient>
+  </defs>
+  <path fill="#121212" d="M0 0H1920V1080H0Z"/>
+  <path fill="#151515" d="M0 822 520 712 898 1080H0Z"/>
+  <path fill="url(#plane-depth)" d="M1920 230V1080H720Z"/>
+  <path fill="#1b1b1b" d="M1920 499V1080H1100Z"/>
+  <path fill="#202020" d="M1920 785V1080H1504Z"/>
+  <path fill="none" stroke="#252525" d="M720 1080 1920 230M1100 1080 1920 499"/>
+  <path fill="none" stroke="#282828" d="M1504 1080 1920 785"/>
+</svg>

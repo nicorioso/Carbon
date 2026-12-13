@@ -36,6 +36,53 @@ class SessionDesignTests(unittest.TestCase):
     def parse(self, component, path, *, check=True):
         return subprocess.run([self.parser, component, path], check=check, capture_output=True, text=True)
 
+    def test_plane_inventory_dimensions_and_svg_reproducibility(self):
+        root = ROOT / "assets/wallpapers/carbon-v1/plane"
+        previews = {"desktop-mockup.png", "wofi-mockup.png", "lockscreen-mockup.png"}
+        self.assertEqual({p.name for p in root.iterdir()}, {"wallpaper.svg", "wallpaper.png", "previews"})
+        self.assertEqual({p.name for p in (root / "previews").iterdir()}, previews)
+        for path in root.rglob("*.png"):
+            image = path.read_bytes()
+            self.assertEqual(image[:8], b"\x89PNG\r\n\x1a\n")
+            self.assertEqual(image[12:24], struct.pack(">4sII", b"IHDR", 1920, 1080))
+        rendered = subprocess.check_output(["rsvg-convert", str(root / "wallpaper.svg")])
+        self.assertEqual(rendered, (root / "wallpaper.png").read_bytes())
+
+    def test_plane_stage_is_portable_reproducible_and_parseable(self):
+        workspace = self.stage / "plane rehearsal"
+        workspace.mkdir()
+        xdg_data = workspace / "data con espacios"
+        env = {**os.environ, "XDG_DATA_HOME": str(xdg_data)}
+        command = [sys.executable, "-B", str(ROOT / "prototypes/hyprpaper/stage-plane.py")]
+        bundles = [workspace / name for name in ("stage-a", "stage-b")]
+        for bundle in bundles:
+            subprocess.run([*command, "--output", str(bundle)], env=env, check=True, capture_output=True)
+        self.assertFalse(xdg_data.exists())
+        staged = {p.name: p.read_bytes() for p in bundles[0].iterdir()}
+        self.assertEqual(set(staged), {"hyprpaper.conf", "carbon-plane.png"})
+        self.assertEqual(staged, {p.name: p.read_bytes() for p in bundles[1].iterdir()})
+        config = bundles[0] / "hyprpaper.conf"
+        self.assertEqual(config.stat().st_mode & 0o777, 0o600)
+        asset = xdg_data / "carbon/wallpapers/carbon-v1/carbon-plane.png"
+        self.assertNotEqual(self.parse("paper-plane", config, check=False).returncode, 0)
+        asset.parent.mkdir(parents=True)
+        asset.write_bytes(staged[asset.name])
+        self.assertEqual(set(self.parse("paper-plane", config).stdout.splitlines()),
+                         {f"{monitor} cover {asset}" for monitor in ("*", "eDP-1")})
+        retry = subprocess.run([*command, "--output", str(bundles[0])],
+                               env=env, capture_output=True)
+        self.assertNotEqual(retry.returncode, 0)
+        self.assertEqual(config.read_bytes(), staged["hyprpaper.conf"])
+
+    def test_plane_portable_inputs_have_no_private_paths(self):
+        for relative in ("templates/theme/hyprpaper-plane.conf.tmpl",
+                         "assets/wallpapers/carbon-v1/plane/wallpaper.svg",
+                         "prototypes/hyprpaper/stage-plane.py",
+                         "docs/WALLPAPER-DESIGN.md", "docs/HYPRPAPER.md"):
+            with self.subTest(relative=relative):
+                source = (ROOT / relative).read_text()
+                self.assertNotRegex(source, r"(?:/(?:home|Users|root)/|file://|\b[A-Za-z]:\\)")
+
     def test_outputs_repeat_byte_for_byte(self):
         for name in ("focus", "identity", "wallpaper"):
             first = self.stage / name

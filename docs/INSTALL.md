@@ -67,6 +67,10 @@ Si falla la validación, desde la TTY autenticada comprobar que el destino aún 
 
 El despliegue aprobado usó un auxiliar conservado en el respaldo privado. El procedimiento detallado cubre el control temporal de Hypridle y la recuperación. [Diseño, despliegue y recuperación](SESSION-DESIGN.md#carbon-007-a3--preparación-del-primer-despliegue)
 
+## Hyprpaper Carbon Plane
+
+Carbon Plane es el fondo oficial aprobado para Carbon v1. El candidato de CARBON-007-B.2 se prepara en staging con el PNG versionado y una ruta absoluta generada desde XDG. Está pendiente de despliegue. Para una futura instalación del fondo oficial, usar el procedimiento específico de Hyprpaper. La copia histórica de dotfiles queda como referencia del estado anterior. [Preparación, despliegue autorizado y rollback](HYPRPAPER.md)
+
 ## Waybar Carbon Segmented
 
 Carbon Segmented es la variante oficial aprobada. Desde la raíz del repositorio, generar sus archivos en staging:
