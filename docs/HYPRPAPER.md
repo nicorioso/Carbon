@@ -1,13 +1,13 @@
-# CARBON-007-B.2 · Hyprpaper y Carbon Plane
+# CARBON-007-B · Hyprpaper y Carbon Plane
 
 ## Estado y destino
 
-Carbon Plane está aprobado como fondo oficial de Carbon v1. El candidato de esta fase está en staging. El fondo de la sesión sigue siendo el anterior. La copia histórica de `dotfiles/.config/hypr/hyprpaper.conf` documenta la instalación previa. El candidato portable se genera a partir de [hyprpaper-plane.conf.tmpl](../templates/theme/hyprpaper-plane.conf.tmpl).
+Carbon Plane es el fondo oficial de Carbon v1. Se instaló en B.3 y el usuario confirmó su apariencia y funcionamiento en la sesión real. B.4 cierra la integración con Carbon Plane activo en `eDP-1`. La copia histórica de `dotfiles/.config/hypr/hyprpaper.conf` documenta la instalación previa. El candidato portable se genera a partir de [hyprpaper-plane.conf.tmpl](../templates/theme/hyprpaper-plane.conf.tmpl).
 
 | Elemento | Ubicación |
 |---|---|
 | PNG versionado | `assets/wallpapers/carbon-v1/plane/wallpaper.png` |
-| PNG publicado en un futuro despliegue | `${XDG_DATA_HOME:-$HOME/.local/share}/carbon/wallpapers/carbon-v1/carbon-plane.png` |
+| PNG publicado | `${XDG_DATA_HOME:-$HOME/.local/share}/carbon/wallpapers/carbon-v1/carbon-plane.png` |
 | Configuración nativa esperada | `${XDG_CONFIG_HOME:-$HOME/.config}/hypr/hyprpaper.conf` |
 | Unidad actual | `hyprpaper.service` de usuario |
 | Salida observada | `eDP-1`, 1920 × 1080, escala 1 |
@@ -36,15 +36,21 @@ La comprobación local de la unidad devolvió `CanReload=no`. El CLI de 0.8.5 of
 1. Registrar en un directorio privado de respaldo las rutas efectivas, el estado de la unidad y el SHA-256, modo, UID y GID de la configuración original, del JPEG referenciado y de cualquier PNG preexistente en el destino oficial. Guardar copias con `cp -a` bajo nombres explícitos y verificar cada copia. Registrar los destinos ausentes. Si aparece un enlace, un destino de otro propietario o una ruta distinta de la auditada, resolverlo antes de publicar.
 2. Publicar primero el PNG. Si ya existe un archivo regular idéntico, reutilizarlo y registrar que era preexistente. Si existe uno distinto, detenerse y resolver la colisión. Si falta, crear un temporal adyacente con el PNG verificado y modo `0644`, y publicarlo con `ln -T -- TEMPORAL DESTINO`. Retirar el temporal después del enlace. Este enlace exclusivo evita sobrescribir un archivo que aparezca durante la publicación. El JPEG se conserva en su ruta.
 3. Cotejar de nuevo la configuración activa con el respaldo. Preparar el candidato en un temporal adyacente, con el modo, UID y GID del original, o modo `0600` para un destino inicialmente ausente. Verificar que apunta al PNG publicado y comparar el temporal con el candidato antes de sustituir el archivo con `mv -T -- TEMPORAL DESTINO`. Guardar los hashes de lo publicado y el registro de qué se creó en esta tanda.
-4. Con la unidad inicialmente activa, ejecutar `systemctl --user restart hyprpaper.service`. Si estaba inactiva, conservar ese estado salvo autorización para iniciarla. Confirmar estado, journal, capa y apariencia real en `eDP-1` tras el arranque. Probar otra salida y el siguiente inicio de sesión solo dentro de la ventana aprobada. La asignación en memoria por IPC puede diferir del archivo previo. Registrar cualquier asignación manual que deba recuperarse antes de reiniciar.
+4. Con la unidad inicialmente activa, ejecutar `systemctl --user restart hyprpaper.service`. Si estaba inactiva, conservar ese estado salvo autorización para iniciarla. Confirmar `active/running`, una sola instancia, journal, capa y apariencia en `eDP-1`. Consultar `hyprctl hyprpaper listactive` y cotejar la ruta absoluta que devuelve con el PNG publicado. Probar otra salida y el siguiente inicio de sesión solo dentro de la ventana aprobada. La asignación en memoria por IPC puede diferir del archivo previo. Registrar cualquier asignación manual que deba recuperarse antes de reiniciar.
 
 ## Rollback
 
 1. Comparar los destinos con los hashes publicados. Conservar cualquier edición posterior y resolverla antes de continuar. Verificar el JPEG original. Si falta, reponerlo desde el respaldo verificado en su ruta original con atributos equivalentes. Si difiere, revisar si hubo una edición legítima antes de restaurarlo.
 2. Restaurar la configuración original desde un temporal adyacente con `cp -a` y `mv -T`. Si el archivo estaba inicialmente ausente, retirar de la ruta nativa el candidato cotejado y guardarlo en el respaldo. Comparar otra vez SHA-256, modo, UID y GID.
-3. Si Hyprpaper estaba activo, reiniciarlo tras restaurar su archivo y comprobar que vuelve al estado activo y al fondo anterior. Si estaba inactivo, detenerlo si se inició durante la prueba. Confirmar que se conserva la habilitación previa. La recuperación de una asignación previa hecha por IPC requiere el registro del paso 4 anterior.
+3. Si Hyprpaper estaba activo, reiniciarlo tras restaurar su archivo y comprobar que vuelve al estado activo y al fondo anterior. Si estaba inactivo, detenerlo si se inició durante la prueba. Comprobar la asignación anterior con `hyprctl hyprpaper listactive` y confirmar que se conserva la habilitación previa. La recuperación de una asignación previa hecha por IPC requiere el registro del paso 4 anterior.
 4. Si el PNG fue creado por esta tanda y ningún otro consumidor lo usa, retirarlo después de recuperar el servicio, cotejando su hash y guardándolo en el respaldo. Conservar un PNG que ya existía. Verificar que el JPEG privado y su configuración siguen disponibles.
 
-## Alcance de la comprobación
+## Despliegue y cierre verificados
 
-El ensayo de ida y vuelta en copias privadas verificó el PNG publicado y la restauración de los bytes, modo, UID y GID de la configuración previa. También se cotejaron el JPEG de respaldo y sus atributos. Pasaron las 102 pruebas existentes y 3 nuevas de recursos y staging. El inventario local de configuraciones y recursos protegidos coincidió antes y después. Coincidieron también el PID, el estado y la definición de la unidad activa. La aplicación del archivo, el arranque en sesión real y la apariencia efectiva de Carbon Plane quedan pendientes de autorización. [Composición y zonas seguras](WALLPAPER-DESIGN.md)
+B.3 comprobó por IPC que el JPEG privado era el fondo previo y guardó, fuera del repositorio, la configuración, el recurso anterior, sus hashes y atributos, y el estado de la unidad. Se publicó el PNG oficial antes de sustituir atómicamente la configuración con su propietario, grupo y permisos originales. El SHA-256 del PNG publicado es `679969df1d5096ef4a62fa8da1efa8b416d248dec358cfeb89f39026a36f7e7a`.
+
+El único reinicio del despliegue fue el de `hyprpaper.service`. La unidad quedó habilitada y en `active/running`, con una sola instancia. El journal del arranque no registró errores relevantes. `hyprctl hyprpaper listactive` confirmó Carbon Plane en `eDP-1`, con una capa de 1920 × 1080 a escala 1. El usuario confirmó la visualización y el funcionamiento en esa sesión. Carbon Focus conserva su fondo plano y los demás componentes protegidos conservaron sus archivos.
+
+En B.4 se cotejaron el respaldo, el JPEG original, el PNG instalado, la configuración activa y los componentes protegidos. El rollback se ensayó en copias privadas, con restauración de bytes, modo, UID y GID. El despliegue real concluyó sin necesidad de aplicarlo. El respaldo y el JPEG siguen disponibles. La integración local en `main` conserva el servicio en ejecución.
+
+Pasaron 105 pruebas, incluida la validación del candidato con Hyprlang 0.6.8 y la regeneración del PNG oficial. El comodín se verificó con el parser y el código de Hyprpaper 0.8.5. Quedan pendientes las pruebas en una sesión con varios monitores, escalado fraccional y otras relaciones de aspecto. [Composición y zonas seguras](WALLPAPER-DESIGN.md)

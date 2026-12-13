@@ -32,7 +32,7 @@ Cada ruta siguiente tiene origen `~/RUTA`, copia en `dotfiles/RUTA` y el mismo d
 .local/share/color-schemes/Carbon.colors
 ```
 
-Las copias históricas de Hyprlock e Hyprpaper en `dotfiles/` conservan referencias absolutas a imágenes personales. Para Carbon Focus, generar el archivo según el procedimiento de esta guía. Resolver la disponibilidad del fondo antes de desplegar el perfil histórico de Hyprpaper. Revisar también `eDP-1`, `wlp3s0` y `amdgpu_bl1`. La disponibilidad de `ai-usage` es un requisito local para su atajo y módulo originales. Los archivos del repositorio conservan esas invocaciones. Gestionar aparte la configuración de Dolphin y los enlaces de habilitación de usuario conservados en el respaldo.
+Las copias históricas de Hyprlock e Hyprpaper en `dotfiles/` conservan referencias absolutas a imágenes personales. Para Carbon Focus, generar el archivo según el procedimiento de esta guía. Para instalar Carbon Plane, usar el procedimiento de Hyprpaper de esta guía. Revisar también `eDP-1`, `wlp3s0` y `amdgpu_bl1`. La disponibilidad de `ai-usage` es un requisito local para su atajo y módulo originales. Los archivos del repositorio conservan esas invocaciones. Gestionar aparte la configuración de Dolphin y los enlaces de habilitación de usuario conservados en el respaldo.
 
 ## Procedimiento por componente
 
@@ -69,7 +69,7 @@ El despliegue aprobado usó un auxiliar conservado en el respaldo privado. El pr
 
 ## Hyprpaper Carbon Plane
 
-Carbon Plane es el fondo oficial aprobado para Carbon v1. El candidato de CARBON-007-B.2 se prepara en staging con el PNG versionado y una ruta absoluta generada desde XDG. Está pendiente de despliegue. Para una futura instalación del fondo oficial, usar el procedimiento específico de Hyprpaper. La copia histórica de dotfiles queda como referencia del estado anterior. [Preparación, despliegue autorizado y rollback](HYPRPAPER.md)
+Carbon Plane es el fondo oficial de Carbon v1. La instalación de referencia con Hyprpaper 0.8.5 se verificó en `eDP-1`, a 1920 × 1080 y escala 1, y recibió aprobación visual del usuario. Para preparar otra instalación, generar el candidato en staging con el PNG versionado y resolver su ruta absoluta desde `XDG_DATA_HOME`, con `$HOME/.local/share` como valor por defecto. Publicar primero el PNG y después la configuración, con respaldo de la configuración y del recurso anterior. La copia histórica de dotfiles sirve como referencia del estado previo. [Preparación, despliegue y rollback](HYPRPAPER.md)
 
 ## Waybar Carbon Segmented
 

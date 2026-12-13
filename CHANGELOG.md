@@ -1,5 +1,11 @@
 # Historial de cambios
 
+## CARBON-007-B · Carbon Plane aprobado e integrado
+
+- Carbon Plane es el fondo oficial de Carbon v1. Hyprpaper 0.8.5 usa el PNG de 1920 × 1080 bajo `XDG_DATA_HOME`, con cobertura explícita para `eDP-1` y fallback `*`.
+- El usuario aprobó su apariencia y funcionamiento en la sesión real a 1920 × 1080 y escala 1. Se verificaron el fondo mediante IPC, una sola instancia del servicio, el respaldo privado y la integridad del JPEG original y de Carbon Focus. Pasaron 105 pruebas.
+- El despliegue controlado conservó la capacidad de recuperar el fondo anterior. Quedan pendientes las pruebas reales de multimonitor, escalado fraccional y otras relaciones de aspecto. [Diseño](docs/WALLPAPER-DESIGN.md) · [Despliegue y rollback](docs/HYPRPAPER.md)
+
 ## CARBON-007-A · Hyprlock Carbon Focus aprobado
 
 - Carbon Focus es el diseño aprobado para Hyprlock. Usa fondo plano, reloj centrado, fecha secundaria y un campo cuadrado con estados de verificación y error.
